@@ -16,61 +16,60 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-    reg [3:0] actuators; //Variables used for the design
+     // State parameters
+    localparam [1:0] ZERO  = 2'd0,
+                     ONE   = 2'd1,
+                     TWO   = 2'd2,
+                     THREE = 2'd3;
+
+    reg  [3:0] actuators;
+    reg  [1:0] state;
     wire [4:0] sensors;
-    reg [1:0] state;
 
-    assign sensors[4:0] = ui_in[4:0]; //Passing variables to the template
-    assign uo_out[3:0] = actuators[3:0];
-    assign uo_out [7:4] = 0;
+    // Continuous assignments
+    assign sensors       = ui_in[4:0];
+    assign uo_out[3:0]   = actuators;
+    assign uo_out[7:4]   = 4'b0000;
+    assign uio_out       = 8'b00000000;
+    assign uio_oe        = 8'b00000000;
 
-    parameter zero = 0, one = 1, two = 2, three = 3;
+    // Combinational output logic
+    always @(*) begin
+        case (state)
+            ZERO:    actuators = 4'b0101;
+            ONE:     actuators = 4'b1001;
+            TWO:     actuators = 4'b1010;
+            THREE:   actuators = 4'b0110;
+            default: actuators = 4'b0101;
+        endcase
+    end
 
-always @(state)
-begin
-  case (state)
-     zero: actuators = 4'b0101;
-           uo_out[3:0] = actuators[3:0];
-     one: actuators = 4'b1001;
-          uo_out[3:0] = actuators[3:0];
-     two: actuators = 4'b1010;
-          uo_out[3:0] = actuators[3:0];
-     three: actuators = 4'b0110;
-            uo_out[3:0] = actuators[3:0];
-     default: actuators = 4'b0101;
-              uo_out[3:0] = actuators[3:0];             
-  endcase
-end
-
-always @(posedge clk)
-    sensors[4:0] = ui_in[4:0];
-begin
-   case (state)
-     zero: if (sensors == 5'b01010)
-           state = one;
-           else
-           state = zero;
-     one: if (sensors == 5'b10110)
-          state = two;
-          else if (sensors == 5'b00110)
-          state = two;
-          else
-          state = one;
-     two: if (sensors == 5'b00101)
-          state = three;
-          else if (sensors == 5'b10101)
-          state = three;
-          else
-          state = two;
-   three: if (sensors == 5'b01001)
-          state = zero;
-          else if (sensors == 5'b11001)
-          state = zero;
-          else
-          state = three;
-     default: state = zero;
-   endcase
-end
+    // Sequential state transition logic with active-low reset
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            state <= ZERO;
+        end else begin
+            case (state)
+                ZERO: begin
+                    if (sensors == 5'b01010) 
+                        state <= ONE;
+                end
+                ONE: begin
+                    if (sensors == 5'b10110 || sensors == 5'b00110) 
+                        state <= TWO;
+                end
+                TWO: begin
+                    if (sensors == 5'b00101 || sensors == 5'b10101) 
+                        state <= THREE;
+                end
+                THREE: begin
+                    if (sensors == 5'b01001 || sensors == 5'b11001) 
+                        state <= ZERO;
+                end
+                default: state <= ZERO;
+            endcase
+        end
+    end
 
 
   // All output pins must be assigned. If not used, assign to 0.
