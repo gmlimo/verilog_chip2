@@ -25,6 +25,8 @@ module tt_um_example (
     parameter zero = 0, one = 1, two = 2, three = 3;
 
 always @(state)
+    sensors[4:0] = ui_in[4:0]; //Passing variables to the template
+    uo_out[3:0] = actuators[3:0];
 begin
   case (state)
      zero: actuators = 4'b0101;
@@ -36,8 +38,6 @@ begin
 end
 
 always @(posedge clk)
-    sensors[4:0] = ui_in[4:0]; //Passing variables to the template
-    uo_out[3:0] = actuators[3:0];
 begin
    case (state)
      zero: if (sensors == 5'b01010)
