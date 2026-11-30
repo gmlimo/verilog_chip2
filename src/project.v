@@ -36,8 +36,8 @@ begin
 end
 
 always @(posedge clk)
-    assign sensors[4:0] = ui_in[4:0]; //Passing variables to the template
-    assign uo_out[3:0] = actuators[3:0];
+    sensors[4:0] = ui_in[4:0]; //Passing variables to the template
+    uo_out[3:0] = actuators[3:0];
 begin
    case (state)
      zero: if (sensors == 5'b01010)
