@@ -20,8 +20,6 @@ module tt_um_example (
     wire [4:0] sensors;
     reg [1:0] state;
 
-    assign sensors[4:0] = ui_in[4:0]; //Passing variables to the template
-    assign uo_out[3:0] = actuators[3:0];
     assign uo_out [7:4] = 0;
 
     parameter zero = 0, one = 1, two = 2, three = 3;
@@ -38,6 +36,8 @@ begin
 end
 
 always @(posedge clk)
+    assign sensors[4:0] = ui_in[4:0]; //Passing variables to the template
+    assign uo_out[3:0] = actuators[3:0];
 begin
    case (state)
      zero: if (sensors == 5'b01010)
