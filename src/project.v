@@ -16,8 +16,59 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
+    reg [3:0] actuators; //Variables used for the design
+    wire [4:0] sensors;
+    reg [1:0] state;
+
+    assign sensors[4:0] = ui_in[4:0]; //Passing variables to the template
+    assign uo_out[3:0] = actuators[3:0];
+    assign uo_out [7:4] = 0;
+
+    parameter zero = 0, one = 1, two = 2, three = 3;
+
+always @(state)
+begin
+  case (state)
+     zero: actuators = 4'b0101;
+     one: actuators = 4'b1001;
+     two: actuators = 4'b1010;
+     three: actuators = 4'b0110;
+     default: actuators = 4'b0101;
+  endcase
+end
+
+always @(posedge clk)
+begin
+   case (state)
+     zero: if (sensors == 5'b01010)
+           state = one;
+           else
+           state = zero;
+     one: if (sensors == 5'b10110)
+          state = two;
+          else if (sensors == 5'b00110)
+          state = two;
+          else
+          state = one;
+     two: if (sensors == 5'b00101)
+          state = three;
+          else if (sensors == 5'b10101)
+          state = three;
+          else
+          state = two;
+   three: if (sensors == 5'b01001)
+          state = zero;
+          else if (sensors == 5'b11001)
+          state = zero;
+          else
+          state = three;
+     default: state = zero;
+   endcase
+end
+
+
   // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
+  // assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
   assign uio_out = 0;
   assign uio_oe  = 0;
 
